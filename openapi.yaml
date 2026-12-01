@@ -1,0 +1,179 @@
+openapi: 3.1.0
+info:
+  title: Grocery Telegram Adapter
+  version: 0.1.0
+  description: |
+    Adapter service of the Grocery List Manager: it hides the
+    [Telegram Bot API](https://core.telegram.org/bots/api). The orchestrator calls it to send a
+    grocery list to the user's Telegram chat.
+
+    The service has **no authentication**: it must stay on the internal Docker network, with no
+    published port. Errors always have the body `{ "error": "<message>" }`.
+
+    It also runs the bot (long polling, not an HTTP endpoint): a user who writes `/start` or
+    `/id` to the bot gets their chat id back, to paste in the frontend.
+  license:
+    name: GPL-3.0-or-later
+    identifier: GPL-3.0-or-later
+servers:
+  - url: http://grocery-telegram-adapter:8005
+    description: Inside the Docker network
+  - url: http://localhost:8005
+    description: Run locally with npm start
+tags:
+  - name: Service
+    description: Health and documentation
+  - name: Messages
+    description: Sending text to a Telegram chat
+
+paths:
+  /health:
+    get:
+      tags: [Service]
+      summary: Liveness probe
+      description: Also tells whether `TELEGRAM_BOT_TOKEN` is set; without it every send answers `503`.
+      operationId: getHealth
+      responses:
+        '200':
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, bot_configured]
+                properties:
+                  status: { type: string, const: ok }
+                  bot_configured: { type: boolean }
+              examples:
+                configured:
+                  value: { status: ok, bot_configured: true }
+                noToken:
+                  value: { status: ok, bot_configured: false }
+
+  /openapi.json:
+    get:
+      tags: [Service]
+      summary: This OpenAPI document as JSON
+      description: The same document is browsable at `/api/docs`.
+      operationId: getOpenApi
+      responses:
+        '200':
+          description: The OpenAPI document.
+          content:
+            application/json:
+              schema: { type: object }
+
+  /messages:
+    post:
+      tags: [Messages]
+      summary: Send a text to a chat
+      description: |
+        Sends `text` to `chat_id`. Texts longer than a Telegram message (4096 characters) are sent
+        as several messages, split on line boundaries, in order. The bot can only write to users
+        who opened it and pressed Start.
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessageInput' }
+            examples:
+              list:
+                summary: A grocery list from the orchestrator
+                value:
+                  chat_id: '123456789'
+                  text: "Weekly groceries\n\nDairy (1)\n- milk x2\n\nBakery (1)\n- bread"
+              numericId:
+                summary: chat_id as a number
+                value: { chat_id: 123456789, text: Hello from the grocery bot }
+      responses:
+        '201':
+          description: Sent; one message id for each part.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MessageResult' }
+              examples:
+                onePart:
+                  summary: Short text, one message
+                  value: { data: { chat_id: '123456789', message_ids: [42] } }
+                split:
+                  summary: Long text split in two messages
+                  value: { data: { chat_id: '123456789', message_ids: [43, 44] } }
+        '400':
+          description: Invalid body.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                chatId:
+                  value: { error: chat_id must be an integer or a string of digits. }
+                text:
+                  value: { error: text must be a non-empty string. }
+                tooLong:
+                  value: { error: text must be at most 20000 characters. }
+                badJson:
+                  value: { error: Invalid JSON body. }
+        '413':
+          description: Body larger than 100 kB.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Body too large. }
+        '422':
+          description: The chat cannot be reached - wrong chat id, the user never pressed Start, or blocked the bot.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'Chat not reachable: the user must open the bot and press Start.' }
+        '502':
+          description: Telegram refused the message for another reason.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Telegram refused the message. }
+        '503':
+          description: Telegram unreachable or rate limiting, or the bot token is missing or wrong.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                notConfigured:
+                  value: { error: Telegram bot not configured. }
+                down:
+                  value: { error: Telegram unavailable. }
+
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    MessageInput:
+      type: object
+      required: [chat_id, text]
+      properties:
+        chat_id:
+          description: Telegram chat id, as the bot sent it after `/start`.
+          oneOf:
+            - { type: string, pattern: '^-?\d{1,20}$' }
+            - { type: integer }
+        text:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: Plain text (no Markdown or HTML parsing); not only spaces.
+    MessageResult:
+      type: object
+      required: [chat_id, message_ids]
+      properties:
+        chat_id: { type: string, pattern: '^-?\d{1,20}$' }
+        message_ids:
+          type: array
+          minItems: 1
+          description: Telegram id of each message sent, in order.
+          items: { type: integer }

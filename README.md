@@ -12,10 +12,16 @@ published port.
 
 ## Endpoints
 
+The full contract, with schemas and JSON examples, is [`openapi.yaml`](openapi.yaml) (OpenAPI
+3.1), served by the running service at `/api/docs` (Swagger UI) and `/openapi.json`. The tests
+fail if it does not list exactly the routes of the app, or if an example does not match its
+schema.
+
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/messages` | Send `{ "chat_id": "123456789", "text": "..." }` to a chat |
 | GET | `/health` | Liveness probe, also says if the bot token is set |
+| GET | `/api/docs`, `/openapi.json` | This API's documentation |
 
 `chat_id` is an integer or a string of digits; `text` is at most 20000 characters. Texts longer
 than a Telegram message (4096 characters) are sent as several messages, split on line

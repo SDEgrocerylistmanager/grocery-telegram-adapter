@@ -1,4 +1,5 @@
 const express = require('express');
+const { mountDocs } = require('./docs');
 const { HttpError } = require('./httpError');
 const { splitText } = require('./splitText');
 
@@ -28,6 +29,7 @@ function createApp({ telegram, botConfigured }) {
     app.use(express.json({ limit: '100kb' }));
 
     app.get('/health', (req, res) => res.json({ status: 'ok', bot_configured: botConfigured }));
+    mountDocs(app);
 
     // Sends a text to a chat, split in several messages if longer than Telegram allows.
     app.post('/messages', async (req, res) => {
