@@ -32,6 +32,13 @@ test('unreachable chats become 422', async () => {
     }
 });
 
+test('a token Telegram rejects is not reported as missing', async () => {
+    for (const status of [401, 404]) {
+        await assert.rejects(api(answer(status, { ok: false, error_code: status, description: 'Unauthorized' })).sendMessage('1', 'x'),
+            { status: 503, message: 'Telegram rejected the bot token.' }, String(status));
+    }
+});
+
 test('other Telegram errors', async () => {
     const cases = [[401, 503], [404, 503], [429, 503], [500, 503], [400, 502]];
     for (const [given, expected] of cases) {

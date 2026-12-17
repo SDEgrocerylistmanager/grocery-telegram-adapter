@@ -46,7 +46,8 @@ function toHttpError(status, description) {
     if (status === 403 || (status === 400 && /chat not found|user not found|chat_id is empty/i.test(description))) {
         return new HttpError(422, 'Chat not reachable: the user must open the bot and press Start.');
     }
-    if (status === 401 || status === 404) return new HttpError(503, 'Telegram bot not configured.');
+    // Telegram answers 401 or 404 when the token is wrong or revoked
+    if (status === 401 || status === 404) return new HttpError(503, 'Telegram rejected the bot token.');
     if (status === 429 || status >= 500) return new HttpError(503, 'Telegram unavailable.');
     return new HttpError(502, 'Telegram refused the message.');
 }

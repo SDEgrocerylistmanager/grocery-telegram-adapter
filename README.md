@@ -32,7 +32,7 @@ boundaries. The answer is `201` with `{ "data": { "chat_id", "message_ids": [...
 | `400` | Invalid body |
 | `422` | Chat not reachable: wrong chat id, the user never pressed Start, or blocked the bot |
 | `502` | Telegram refused the message for another reason |
-| `503` | Telegram unreachable or rate limiting, or bot token missing or wrong |
+| `503` | Telegram unreachable or rate limiting (`Telegram unavailable.`), no token set (`Telegram bot not configured.`), or token rejected by Telegram (`Telegram rejected the bot token.`) |
 
 ## Linking a user to a chat
 

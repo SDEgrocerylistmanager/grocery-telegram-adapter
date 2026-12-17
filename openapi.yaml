@@ -143,6 +143,8 @@ paths:
               examples:
                 notConfigured:
                   value: { error: Telegram bot not configured. }
+                tokenRejected:
+                  value: { error: Telegram rejected the bot token. }
                 down:
                   value: { error: Telegram unavailable. }
 
