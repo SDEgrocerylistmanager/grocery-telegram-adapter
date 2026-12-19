@@ -21,4 +21,4 @@ function splitText(text, max = MAX_MESSAGE) {
     return parts;
 }
 
-module.exports = { splitText, MAX_MESSAGE };
+module.exports = { splitText };

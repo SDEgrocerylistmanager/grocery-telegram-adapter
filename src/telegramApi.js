@@ -52,4 +52,4 @@ function toHttpError(status, description) {
     return new HttpError(502, 'Telegram refused the message.');
 }
 
-module.exports = { createTelegramApi, toHttpError };
+module.exports = { createTelegramApi };

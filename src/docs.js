@@ -16,4 +16,4 @@ function mountDocs(app, spec = loadSpec()) {
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(spec));
 }
 
-module.exports = { loadSpec, mountDocs, SPEC_PATH };
+module.exports = { loadSpec, mountDocs };
