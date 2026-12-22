@@ -2,7 +2,7 @@
 
 # grocery-telegram-adapter
 
-Adapter service of the Grocery List Manager: it hides the
+Adapter service of GroLiM: it hides the
 [Telegram Bot API](https://core.telegram.org/bots/api). The orchestrator calls it to send a
 grocery list to the user's Telegram chat. It also runs the bot, which tells each user their
 chat id.

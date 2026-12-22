@@ -1,5 +1,5 @@
 // Reads the messages sent to the bot (long polling, no public URL needed) and answers
-// /start and /id with the chat id, which the user pastes in the Grocery List Manager.
+// /start and /id with the chat id, which the user pastes in GroLiM.
 const WAIT_SECONDS = 30;
 const RETRY_MS = 5000;
 
@@ -9,7 +9,7 @@ function replyFor(message) {
     return [
         `Your chat id is ${message.chat.id}`,
         '',
-        'Paste it in the Telegram settings of Grocery List Manager to receive your lists here.',
+        'Paste it in the Telegram settings of GroLiM to receive your lists here.',
     ].join('\n');
 }
 
