@@ -93,7 +93,7 @@ test('the document is served at /openapi.json and /api/docs', async () => {
     const app = buildApp();
     const json = await request(app).get('/openapi.json');
     assert.equal(json.status, 200);
-    assert.equal(json.body.info.title, 'Grocery Telegram Adapter');
+    assert.equal(json.body.info.title, 'GroLiM Telegram Adapter');
 
     const ui = await request(app).get('/api/docs/');
     assert.equal(ui.status, 200);
